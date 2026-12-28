@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "187826338175",
+    "project_id": "elaf-apps",
+    "storage_bucket": "elaf-apps.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:187826338175:android:34938934a10317fe3c024a",
+        "android_client_info": {
+          "package_name": "elaf.apps"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "187826338175-cs8sja5ig747e2r5i0meeqdde86ugaf1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNtf0dcak42fbg87dkqAe0_PvN_6GA7EM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "187826338175-cs8sja5ig747e2r5i0meeqdde86ugaf1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
