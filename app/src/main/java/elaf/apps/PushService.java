@@ -25,7 +25,7 @@ public class PushService extends FirebaseMessagingService {
         new Intent(this, MainActivity.class).putExtra("call", call).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP),
         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     Notification.Builder b = android.os.Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, id) : new Notification.Builder(this);
-    b.setSmallIcon(R.drawable.icon).setContentTitle(name).setContentText(call ? "কল আসছে" : "নতুন মেসেজ")
+    b.setSmallIcon(R.drawable.icon).setContentTitle(name).setContentText(call ? "Incoming call" : "New message")
         .setContentIntent(open).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PUBLIC);
     if (call) {
       b.setCategory(Notification.CATEGORY_CALL).setFullScreenIntent(open, true).setOngoing(true);
