@@ -11,13 +11,18 @@ import com.google.android.gms.auth.api.signin.*;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-  static final String HOST = "elafapps.blogspot.com";
+  static final String HOST = "tolkzora.blogspot.com";
   WebView web;
   GoogleSignInClient google;
   ValueCallback<Uri[]> filePick;
+  volatile String fcm = "";
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
+    overLock(getIntent());
+    com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken().addOnSuccessListener(t -> fcm = t);
+    if (android.os.Build.VERSION.SDK_INT >= 34 && !getSystemService(android.app.NotificationManager.class).canUseFullScreenIntent())
+      startActivity(new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + getPackageName())));
     google = GoogleSignIn.getClient(this, new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
         .requestIdToken(getString(R.string.default_web_client_id)).requestEmail().build());
     web = new WebView(this);
@@ -45,10 +50,18 @@ public class MainActivity extends Activity {
         return true;
       }
     });
-    requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, 3);
+    requestPermissions(new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, "android.permission.POST_NOTIFICATIONS"}, 3);
     web.loadUrl("https://" + HOST + "/?m=1");
   }
 
+  @JavascriptInterface public String fcmToken() { return fcm; }
+  void overLock(Intent i) {
+    boolean call = i.getBooleanExtra("call", false);
+    if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(call); setTurnScreenOn(call); }
+  }
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); overLock(i); }
+  @Override public void onUserInteraction() { getSystemService(android.app.NotificationManager.class).cancel(1); }
+  @Override protected void onStop() { super.onStop(); if (android.os.Build.VERSION.SDK_INT >= 27) setShowWhenLocked(false); }
   @JavascriptInterface public void signIn() { startActivityForResult(google.getSignInIntent(), 1); }
   @JavascriptInterface public void signOut() { google.signOut(); }
 
