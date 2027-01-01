@@ -56,6 +56,39 @@ public class MainActivity extends Activity {
     web.loadUrl("https://" + HOST + "/?m=1");
   }
 
+  @JavascriptInterface public void update() { runOnUiThread(this::downloadUpdate); }
+  void downloadUpdate() {
+    if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+      Toast.makeText(this, "Allow installing, then tap Update again", Toast.LENGTH_LONG).show();
+      startActivity(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName())));
+      return;
+    }
+    final android.app.DownloadManager dm = getSystemService(android.app.DownloadManager.class);
+    android.app.DownloadManager.Request q = new android.app.DownloadManager.Request(
+        Uri.parse("https://github.com/Himu2012/tolkzora-download/releases/latest/download/tolkzora.apk"));
+    q.setTitle("TolkZora update");
+    q.setMimeType("application/vnd.android.package-archive");
+    q.setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+    q.setDestinationInExternalFilesDir(this, android.os.Environment.DIRECTORY_DOWNLOADS, "tolkzora.apk");
+    final long id = dm.enqueue(q);
+    Toast.makeText(this, "Downloading update...", Toast.LENGTH_LONG).show();
+    android.content.BroadcastReceiver done = new android.content.BroadcastReceiver() {
+      @Override public void onReceive(android.content.Context c, Intent i) {
+        if (i.getLongExtra(android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return;
+        unregisterReceiver(this);
+        Uri apk = dm.getUriForDownloadedFile(id);
+        if (apk == null) { Toast.makeText(MainActivity.this, "Download failed", Toast.LENGTH_LONG).show(); return; }
+        startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(apk, "application/vnd.android.package-archive")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
+      }
+    };
+    android.content.IntentFilter f = new android.content.IntentFilter(android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+    if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(done, f, android.content.Context.RECEIVER_EXPORTED);
+    else registerReceiver(done, f);
+  }
+  @JavascriptInterface public int version() {
+    try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; }
+  }
   @JavascriptInterface public String fcmToken() { return fcm; }
   void overLock(Intent i) {
     boolean call = i.getBooleanExtra("call", false);
